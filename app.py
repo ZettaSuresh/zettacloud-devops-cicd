@@ -132,7 +132,23 @@ st.markdown("""
 
 if st.button("🔄 Refresh Latest Pipeline Status"):
     get_latest_workflow.clear()
-    st.rerun()
+
+    with st.spinner("Fetching latest GitHub Actions status..."):
+        try:
+            refreshed_run = get_latest_workflow()
+
+            if refreshed_run:
+                status = refreshed_run.get("status", "unknown")
+                result = refreshed_run.get("conclusion") or "In progress"
+
+                st.success(
+                    f"Dashboard refreshed! Status: {status} | Result: {result}"
+                )
+            else:
+                st.warning("No workflow runs found.")
+
+        except Exception as error:
+            st.error(f"Refresh failed: {error}")
 
 st.subheader("Application Overview")
 
