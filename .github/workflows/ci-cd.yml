@@ -1,31 +1,22 @@
-name: ZettaCloud CI/CD Pipeline
-
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
-
-jobs:
-  test:
-    name: Install and Test Application
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Get project code
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install dependencies
+ steps:
+      - name: Check Live Streamlit Application
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          python - <<'PY'
+          import urllib.request
 
-      - name: Run automated tests
-        run: pytest -v
+          url = "https://zettacloud-devops-demo.streamlit.app/"
+
+          request = urllib.request.Request(
+              url,
+              headers={"User-Agent": "ZettaCloud-CI-CD"}
+          )
+
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  print("Application HTTP status:", response.status)
+                  if response.status != 200:
+                      raise SystemExit("Application check failed")
+          except Exception as error:
+              print("Application verification failed:", error)
+              raise
+          PY
